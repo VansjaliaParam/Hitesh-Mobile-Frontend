@@ -40,6 +40,7 @@
             <div>
               <label class="block text-xs font-bold text-gray-500 mb-1.5">Brand *</label>
               <input formControlName="brand" placeholder="Apple" type="text"
+                (input)="onBrandInput($event)"
                 class="w-full h-11 px-3 rounded-xl bg-muted border-0 focus:outline-none focus:ring-2 focus:ring-accent text-sm" />
             </div>
             <div>
@@ -103,6 +104,7 @@
           <div>
             <label class="block text-xs font-bold text-gray-500 mb-1.5">Battery Health (%)</label>
             <input formControlName="battery_health" type="number" placeholder="87" min="0" max="100"
+              (input)="onBatteryHealthInput($event)"
               class="w-full h-11 px-3 rounded-xl bg-muted border-0 focus:outline-none focus:ring-2 focus:ring-accent text-sm" />
           </div>
 

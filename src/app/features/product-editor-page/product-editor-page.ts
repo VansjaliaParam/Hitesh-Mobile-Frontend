@@ -197,6 +197,31 @@ export class ProductEditorPage implements OnInit, OnDestroy {
     }
   }
 
+  onBatteryHealthInput(event: Event): void {
+    const el = event.target as HTMLInputElement;
+    const val = Number(el.value);
+    if (el.value === '' || isNaN(val)) return;
+    const clamped = Math.min(Math.max(val, 0), 100);
+    if (clamped !== val) {
+      el.value = String(clamped);
+      this.form.controls.battery_health.setValue(clamped, { emitEvent: false });
+    }
+  }
+
+  onBrandInput(event: Event): void {
+    const el = event.target as HTMLInputElement;
+    const raw = el.value;
+    if (!raw) return;
+    const cursor = el.selectionStart ?? raw.length;
+    const lettersOnly = raw.replace(/[^a-zA-Z\s]/g, '');
+    const transformed = lettersOnly.charAt(0).toUpperCase() + lettersOnly.slice(1).toLowerCase();
+    if (transformed === raw) return;
+    this.form.controls.brand.setValue(transformed, { emitEvent: false });
+    // Adjust cursor back by however many chars were stripped before its original position
+    const stripped = raw.slice(0, cursor).replace(/[^a-zA-Z\s]/g, '').length;
+    requestAnimationFrame(() => el.setSelectionRange(stripped, stripped));
+  }
+
   save(): void {
     if (this.form.invalid || this.saving()) return;
 

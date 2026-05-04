@@ -108,8 +108,8 @@
                   </button>
                 }
 
-                <!-- Delete (AVAILABLE only) -->
-                @if (product.status === 'AVAILABLE') {
+                <!-- Delete (AVAILABLE or SOLD_VISIBLE) -->
+                @if (product.status === 'AVAILABLE' || product.status === 'SOLD_VISIBLE') {
                   <button
                     (click)="requestDelete(product)"
                     [disabled]="actionId() === product.id"
