@@ -1,0 +1,32 @@
+<header class="fixed top-0 left-0 right-0 z-50 w-full transition-all duration-500"
+        [class.navbar--scrolled]="scrolled"
+        [class.shadow-lg]="scrolled">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex items-center justify-between h-16">
+
+      <!-- Logo + brand -->
+      <div class="flex items-center gap-2.5">
+        <img src="/hitesh-logo.png" alt="Hitesh Mobile" class="w-9 h-9 rounded-xl object-contain" />
+        <div class="flex flex-col leading-none">
+          <div>
+            <span class="text-[17px] font-extrabold tracking-tight text-white">Hitesh</span>
+            <span class="text-[17px] font-extrabold tracking-tight text-accent"> Mobile</span>
+          </div>
+          <span class="text-[10px] font-semibold tracking-widest text-white/50 uppercase">Admin Panel</span>
+        </div>
+      </div>
+
+      <!-- Logout -->
+      @if (isAuthenticated) {
+        <button
+          (click)="logout()"
+          class="logout-button flex items-center gap-1.5 h-9 px-4 rounded-xl text-sm font-semibold text-white/70 hover:text-white transition-colors">
+          <lucide-icon name="log-out" [size]="15"></lucide-icon>
+          Logout
+        </button>
+      }
+
+    </div>
+  </div>
+</header>

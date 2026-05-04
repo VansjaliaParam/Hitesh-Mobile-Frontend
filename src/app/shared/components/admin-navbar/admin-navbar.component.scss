@@ -1,0 +1,68 @@
+:host {
+  display: block;
+}
+
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: rgba(18, 24, 38, 0.14);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.05) 100%
+    );
+    opacity: 0.9;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  &.navbar--scrolled {
+    background: rgba(18, 24, 38, 0.24);
+    box-shadow: 0 16px 38px rgba(15, 23, 42, 0.24);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  header {
+    background: rgba(18, 24, 38, 0.88);
+
+    &::before {
+      opacity: 0.35;
+    }
+
+    &.navbar--scrolled {
+      background: rgba(18, 24, 38, 0.94);
+    }
+  }
+}
+
+.logout-button {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.18);
+}
+
+.logout-button:hover {
+  background: rgba(15, 23, 42, 0.86);
+}

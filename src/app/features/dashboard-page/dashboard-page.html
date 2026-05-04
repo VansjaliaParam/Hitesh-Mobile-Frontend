@@ -1,0 +1,185 @@
+<div class="min-h-screen bg-muted pb-24">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-xl font-extrabold text-primary">Dashboard</h1>
+      <a [routerLink]="['/products/new']"
+         [queryParams]="selectedCategory() !== 'all' ? { category: selectedCategory() } : {}"
+         class="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-accent text-white text-sm font-bold hover:bg-accent/90 transition-colors">
+        <lucide-icon name="plus" [size]="16"></lucide-icon>
+        Add Product
+      </a>
+    </div>
+
+    @if (state$ | async; as state) {
+
+      <!-- Stats -->
+      @if (!state.loading) {
+        <div class="grid grid-cols-3 gap-3 mb-6">
+          <div class="bg-surface rounded-xl border border-gray-100 p-4 text-center">
+            <p class="text-2xl font-extrabold text-success">{{ count(state.products, 'AVAILABLE') }}</p>
+            <p class="text-xs text-gray-500 mt-1 font-medium">Available</p>
+          </div>
+          <div class="bg-surface rounded-xl border border-gray-100 p-4 text-center">
+            <p class="text-2xl font-extrabold text-warning">{{ count(state.products, 'SOLD_VISIBLE') }}</p>
+            <p class="text-xs text-gray-500 mt-1 font-medium">Sold</p>
+          </div>
+          <div class="bg-surface rounded-xl border border-gray-100 p-4 text-center">
+            <p class="text-2xl font-extrabold text-gray-400">{{ count(state.products, 'HIDDEN') }}</p>
+            <p class="text-xs text-gray-500 mt-1 font-medium">Hidden</p>
+          </div>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="flex gap-2 mb-5 overflow-x-auto pb-1 scrollbar-none">
+          @for (tab of categoryTabs; track tab.value) {
+            <button
+              (click)="selectCategory(tab.value)"
+              class="flex-shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-bold transition-all duration-200"
+              [class]="selectedCategory() === tab.value
+                ? 'bg-accent text-white shadow-sm'
+                : 'bg-surface border border-gray-200 text-gray-500 hover:border-gray-300 hover:text-gray-700'">
+              <lucide-icon [name]="tab.icon" [size]="13"></lucide-icon>
+              {{ tab.label }}
+              <span class="ml-0.5 text-[10px] font-semibold opacity-70">
+                {{ categoryCount(state.products, tab.value) }}
+              </span>
+            </button>
+          }
+        </div>
+      }
+
+      <!-- Loading -->
+      @if (state.loading) {
+        <div class="flex justify-center py-20">
+          <div class="w-8 h-8 border-4 border-muted border-t-accent rounded-full animate-spin"></div>
+        </div>
+      }
+
+      <!-- Product list -->
+      @else if (filteredProducts(state.products).length === 0) {
+        <div class="text-center py-16">
+          @if (state.products.length === 0) {
+            <p class="text-gray-400 text-sm">No products yet.</p>
+            <a routerLink="/products/new" class="text-accent font-medium text-sm hover:underline mt-2 inline-block">Add your first product →</a>
+          } @else {
+            <p class="text-gray-400 text-sm">No products in this category.</p>
+          }
+        </div>
+      }
+
+      @else {
+        <div class="space-y-3">
+          @for (product of filteredProducts(state.products); track product.id) {
+            <div class="bg-surface rounded-2xl border border-gray-100 p-4 flex items-center gap-4">
+
+              <!-- Thumbnail -->
+              <img [src]="product.image" [alt]="product.name"
+                   class="w-14 h-14 rounded-xl object-cover flex-shrink-0 bg-muted" />
+
+              <!-- Info -->
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="text-sm font-bold text-primary truncate">{{ product.name }}</p>
+                  <app-status-badge [status]="product.status"></app-status-badge>
+                </div>
+                <p class="text-xs text-gray-500 mt-0.5">{{ product.brand }} &bull; ₹{{ product.price | number }}</p>
+              </div>
+
+              <!-- Actions -->
+              <div class="flex items-center gap-1.5 flex-shrink-0 flex-wrap justify-end">
+
+                <!-- Edit (always visible) -->
+                <a [routerLink]="['/products', product.id, 'edit']"
+                   class="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-blue-100 text-xs font-bold text-blue-700 hover:bg-blue-200 transition-colors">
+                  <lucide-icon name="pencil" [size]="12"></lucide-icon>
+                  Edit
+                </a>
+
+                <!-- Sold (AVAILABLE only) -->
+                @if (product.status === 'AVAILABLE') {
+                  <button
+                    (click)="requestSold(product)"
+                    [disabled]="actionId() === product.id"
+                    class="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-amber-100 text-xs font-bold text-amber-700 hover:bg-amber-200 transition-colors disabled:opacity-50">
+                    <lucide-icon name="tag" [size]="12"></lucide-icon>
+                    Sold
+                  </button>
+                }
+
+                <!-- Delete (AVAILABLE only) -->
+                @if (product.status === 'AVAILABLE') {
+                  <button
+                    (click)="requestDelete(product)"
+                    [disabled]="actionId() === product.id"
+                    class="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-red-100 text-xs font-bold text-red-700 hover:bg-red-200 transition-colors disabled:opacity-50">
+                    <lucide-icon name="trash-2" [size]="12"></lucide-icon>
+                    Delete
+                  </button>
+                }
+
+                <!-- Restore (SOLD_VISIBLE or HIDDEN) -->
+                @if (product.status === 'SOLD_VISIBLE' || product.status === 'HIDDEN') {
+                  <button
+                    (click)="restore(product.id)"
+                    [disabled]="actionId() === product.id"
+                    class="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-emerald-100 text-xs font-bold text-emerald-700 hover:bg-emerald-200 transition-colors disabled:opacity-50">
+                    <lucide-icon name="rotate-ccw" [size]="12"></lucide-icon>
+                    Restore
+                  </button>
+                }
+
+              </div>
+
+            </div>
+          }
+        </div>
+      }
+
+    }
+
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+@if (confirmState(); as conf) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4"
+       style="background: rgba(15,23,42,0.45); backdrop-filter: blur(2px)"
+       (click)="onCancelConfirm()">
+    <div class="bg-surface rounded-2xl border border-gray-100 shadow-2xl w-full max-w-sm p-6"
+         (click)="$event.stopPropagation()">
+
+      <!-- Icon -->
+      <div class="w-11 h-11 rounded-2xl flex items-center justify-center mb-4"
+           [class]="conf.action === 'sold' ? 'bg-amber-100' : 'bg-red-100'">
+        <lucide-icon [name]="conf.action === 'sold' ? 'tag' : 'trash-2'" [size]="20"
+                     [class]="conf.action === 'sold' ? 'text-amber-600' : 'text-red-600'"></lucide-icon>
+      </div>
+
+      <h3 class="text-base font-bold text-primary mb-1">
+        {{ conf.action === 'sold' ? 'Mark as Sold?' : 'Delete Product?' }}
+      </h3>
+      <p class="text-sm text-gray-500 mb-6 leading-relaxed">
+        <span class="font-semibold text-primary">{{ conf.name }}</span>
+        {{ conf.action === 'sold'
+          ? ' will be marked as sold and listed as unavailable for purchase.'
+          : ' will be permanently deleted along with its image. This cannot be undone.' }}
+      </p>
+
+      <div class="flex gap-3">
+        <button (click)="onCancelConfirm()"
+          class="flex-1 h-10 rounded-xl bg-muted text-sm font-bold text-gray-600 hover:bg-gray-200 transition-colors">
+          Cancel
+        </button>
+        <button (click)="onConfirm()"
+          [class]="conf.action === 'sold'
+            ? 'flex-1 h-10 rounded-xl bg-amber-500 text-white text-sm font-bold hover:bg-amber-600 transition-colors'
+            : 'flex-1 h-10 rounded-xl bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition-colors'">
+          {{ conf.action === 'sold' ? 'Mark Sold' : 'Delete' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

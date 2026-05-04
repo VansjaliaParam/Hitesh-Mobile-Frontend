@@ -1,0 +1,44 @@
+<div class="relative w-full">
+
+  <!-- Trigger -->
+  <button
+    type="button"
+    (click)="toggle()"
+    [disabled]="disabled"
+    class="w-full h-11 px-3.5 rounded-xl bg-muted text-sm text-left flex items-center justify-between gap-2
+           focus:outline-none focus:ring-2 focus:ring-accent transition-all duration-150 disabled:opacity-50"
+    [class.ring-2]="isOpen"
+    [class.ring-accent]="isOpen">
+    <span class="truncate" [class.text-primary]="value" [class.text-gray-400]="!value">
+      {{ selectedLabel }}
+    </span>
+    <lucide-icon name="chevron-down" [size]="15"
+      class="flex-shrink-0 text-gray-400 transition-transform duration-200"
+      [class.rotate-180]="isOpen"></lucide-icon>
+  </button>
+
+  <!-- Dropdown panel -->
+  @if (isOpen) {
+    <div class="absolute top-full left-0 right-0 mt-1.5 z-50
+                bg-white rounded-xl shadow-xl border border-gray-100 py-1.5 overflow-hidden">
+      @for (opt of options; track opt.value) {
+        <button
+          type="button"
+          (click)="select(opt)"
+          class="w-full px-3.5 py-2.5 text-sm text-left flex items-center justify-between gap-2
+                 transition-colors duration-100"
+          [class.bg-accent]="opt.value === value"
+          [class.text-white]="opt.value === value"
+          [class.font-semibold]="opt.value === value"
+          [class.text-primary]="opt.value !== value"
+          [class.hover:bg-muted]="opt.value !== value">
+          {{ opt.label }}
+          @if (opt.value === value) {
+            <lucide-icon name="check" [size]="14" class="flex-shrink-0 text-white"></lucide-icon>
+          }
+        </button>
+      }
+    </div>
+  }
+
+</div>
